@@ -16,6 +16,8 @@ runs:
         source .venv/bin/activate
         pip install -U setuptools pip safety
         pip install -U -r requirements.txt
+        # Experiment: Safety 3.8.1 declares filelock<4; test the patched release.
+        pip install --no-deps filelock==4.7.0
     - name: safety-check
       shell: bash
       run: |
