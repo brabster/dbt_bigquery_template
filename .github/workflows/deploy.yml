@@ -6,6 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PIP_REQUIRE_VIRTUALENV: true
+      DBT_MAX_GIGABYTES_BILLED: ${{ vars.DBT_MAX_GIGABYTES_BILLED || '10' }}
     permissions:
         contents: read
         id-token: write
@@ -14,6 +15,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup_dbt
+      - name: test BigQuery billing limit validation
+        shell: bash
+        run: |
+          source .venv/bin/activate
+          source .envs/prod/.env
+          test_project=$(mktemp -d)
+          trap 'rm -rf "${test_project}"' EXIT
+          printf "name: billing_limit_validation\nversion: '1.0.0'\nconfig-version: 2\nprofile: current\n" > "${test_project}/dbt_project.yml"
+          dbt_parse=(dbt parse --no-partial-parse --project-dir "${test_project}" --profiles-dir "${GITHUB_WORKSPACE}")
+          unset DBT_MAX_GIGABYTES_BILLED
+          "${dbt_parse[@]}"
+          DBT_MAX_GIGABYTES_BILLED=50 "${dbt_parse[@]}"
+          DBT_MAX_GIGABYTES_BILLED=8589934591 "${dbt_parse[@]}"
+          for invalid_value in "not-a-number" "" "0" "-1" "1.5" "8589934592"; do
+            echo "Checking invalid DBT_MAX_GIGABYTES_BILLED value: '${invalid_value}'"
+            if output=$(DBT_MAX_GIGABYTES_BILLED="${invalid_value}" "${dbt_parse[@]}" 2>&1); then
+              echo "Expected dbt parse to fail for '${invalid_value}'."
+              exit 1
+            fi
+            grep -Fq "Could not render" <<< "${output}"
+            grep -Fq "DBT_MAX_GIGABYTES_BILLED must be a positive whole number" <<< "${output}"
+          done
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}

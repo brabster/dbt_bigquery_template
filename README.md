@@ -19,7 +19,7 @@ Spend less time setting up and get to insights faster with this opinionated temp
 
 # Pre-Reqs
 
-- Python == 3.11 (see https://docs.getdbt.com/faqs/Core/install-python-compatibility)
+- Python == 3.14 (see https://docs.getdbt.com/faqs/Core/install-python-compatibility)
 - [RECOMMENDED] VSCode to use built-in tasks
 - Access to GCP Project enabled for BigQuery
 - [RECOMMENDED] set environment variable `PIP_REQUIRE_VIRTUALENV=true`
@@ -51,6 +51,18 @@ Set up credentials and environment and test connectivity.
     - `gcloud auth application-default login`
 - `dbt debug` should now succeed and list settings/versions
     - if `dbt` is not found, you may need to activate your venv at the terminal as described earlier
+
+## BigQuery billing guardrail
+
+dbt queries default to a maximum of 10 GiB billed per query (10 × 1024³ bytes).
+To change the local limit, set `DBT_MAX_GIGABYTES_BILLED` to a whole number in
+your `.env` and source it. To change the build limit independently, set the
+GitHub Actions repository variable `DBT_MAX_GIGABYTES_BILLED`. If unset, the
+limit defaults to 10 GiB. Set it to a positive whole number no greater than
+8589934591; invalid values cause dbt to fail before running queries. This
+per-query limit protects on-demand query costs only; it does not cap total
+project spend or capacity-based compute costs, and does not apply to queries run
+outside this dbt profile.
 
 # Assumptions
 

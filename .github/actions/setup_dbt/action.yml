@@ -6,7 +6,7 @@ runs:
   steps:
     - uses: actions/setup-python@v5
       with:
-        python-version: '3.11' # dbt does not support 3.12 yet
+        python-version: '3.14'
         check-latest: true
     - name: setup-python-venv
       shell: bash
@@ -16,6 +16,8 @@ runs:
         source .venv/bin/activate
         pip install -U setuptools pip safety
         pip install -U -r requirements.txt
+        # Experiment: Safety 3.8.1 declares filelock<4; test the patched release.
+        pip install --no-deps filelock==4.7.0
     - name: safety-check
       shell: bash
       run: |
