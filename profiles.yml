@@ -8,6 +8,7 @@ current:
       dataset: "{{ env_var('DBT_DATASET') }}"
       location: "{{ env_var('DBT_LOCATION') }}"
       method: oauth
+      maximum_bytes_billed: "{{ ([env_var('DBT_MAX_GIGABYTES_BILLED', '10') | int, 1] | max) * (1024 * 1024 * 1024) }}"
       priority: interactive
       project: "{{ env_var('DBT_PROJECT') }}"
       threads: "{{ env_var('DBT_THREADS', 8) }}"

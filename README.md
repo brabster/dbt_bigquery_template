@@ -52,6 +52,15 @@ Set up credentials and environment and test connectivity.
 - `dbt debug` should now succeed and list settings/versions
     - if `dbt` is not found, you may need to activate your venv at the terminal as described earlier
 
+## BigQuery billing guardrail
+
+dbt queries default to a maximum of 10 GiB billed per query (10 × 1024³ bytes).
+To change the local limit, set `DBT_MAX_GIGABYTES_BILLED` to a whole number in
+your `.env` and source it. To change the build limit independently, set the
+GitHub Actions repository variable `DBT_MAX_GIGABYTES_BILLED`. An unset variable
+uses the default; non-numeric values or values below 1 use a 1 GiB limit. This is
+a per-query limit, not a budget or a limit on queries run outside this dbt profile.
+
 # Assumptions
 
 This repo is setup based on assumptions of specific ways of working that I have found to work well.

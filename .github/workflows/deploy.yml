@@ -6,6 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PIP_REQUIRE_VIRTUALENV: true
+      DBT_MAX_GIGABYTES_BILLED: ${{ vars.DBT_MAX_GIGABYTES_BILLED || '10' }}
     permissions:
         contents: read
         id-token: write
