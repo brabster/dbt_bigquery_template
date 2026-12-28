@@ -19,7 +19,7 @@ Spend less time setting up and get to insights faster with this opinionated temp
 
 # Pre-Reqs
 
-- Python == 3.11 (see https://docs.getdbt.com/faqs/Core/install-python-compatibility)
+- Python == 3.14 (see https://docs.getdbt.com/faqs/Core/install-python-compatibility)
 - [RECOMMENDED] VSCode to use built-in tasks
 - Access to GCP Project enabled for BigQuery
 - [RECOMMENDED] set environment variable `PIP_REQUIRE_VIRTUALENV=true`
