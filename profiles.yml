@@ -9,14 +9,15 @@ current:
       location: "{{ env_var('DBT_LOCATION') }}"
       method: oauth
       maximum_bytes_billed: >-
-        {%- set max_gigabytes_billed = env_var('DBT_MAX_GIGABYTES_BILLED', '10') | as_number -%}
+        {%- set raw_max_gigabytes_billed = env_var('DBT_MAX_GIGABYTES_BILLED', '10') -%}
+        {%- set max_gigabytes_billed = raw_max_gigabytes_billed | int -%}
         {{-
           (
             max_gigabytes_billed
             if 0 < max_gigabytes_billed <= 8589934591
-            and max_gigabytes_billed == (max_gigabytes_billed | int)
+            and raw_max_gigabytes_billed == (max_gigabytes_billed | string)
             else 'DBT_MAX_GIGABYTES_BILLED must be a positive whole number no greater than 8589934591.' | as_number
-          ) | int * (1024 * 1024 * 1024)
+          ) * (1024 * 1024 * 1024)
         -}}
       priority: interactive
       project: "{{ env_var('DBT_PROJECT') }}"
