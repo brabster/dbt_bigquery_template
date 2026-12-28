@@ -58,8 +58,10 @@ dbt queries default to a maximum of 10 GiB billed per query (10 × 1024³ bytes)
 To change the local limit, set `DBT_MAX_GIGABYTES_BILLED` to a whole number in
 your `.env` and source it. To change the build limit independently, set the
 GitHub Actions repository variable `DBT_MAX_GIGABYTES_BILLED`. An unset variable
-uses the default; non-numeric values or values below 1 use a 1 GiB limit. This is
-a per-query limit, not a budget or a limit on queries run outside this dbt profile.
+uses the default; non-numeric values or values below 1 use a 1 GiB limit. This
+per-query limit protects on-demand query costs only; it does not cap total
+project spend or capacity-based compute costs, and does not apply to queries run
+outside this dbt profile.
 
 # Assumptions
 
